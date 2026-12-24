@@ -93,6 +93,14 @@ describe('PhpClassDetector', () => {
             assert.deepStrictEqual(detector.detectAll(text), ['Crypt']);
             assert.ok(Date.now() - start < 1000);
         });
+
+        it('should stay fast when a long string is blanked inside an argument', () => {
+            const long = 'a'.repeat(3000);
+            const text = `<?php\n$cache->set('key', array('${long}' => 1));\nreturn $ok ? trans() : '${long}' . $x;`;
+            const start = Date.now();
+            assert.deepStrictEqual(detector.detectAll(text), []);
+            assert.ok(Date.now() - start < 1000);
+        });
     });
 
     describe('getReturnTypes', () => {

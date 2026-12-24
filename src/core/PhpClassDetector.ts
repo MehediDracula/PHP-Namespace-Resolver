@@ -162,7 +162,8 @@ export class PhpClassDetector {
     }
 
     getReturnTypes(text: string): string[] {
-        const regex = /\)\s*:\s*([\w\s|&?\\()]+?)(?:\s*\{|\s*;|\s*=>|\s*$)/gm;
+        // Whitespace is only matched in one place, so a long blanked string cannot cause backtracking
+        const regex = /\)\s*:\s*([\w|&?\\()](?:[^\S\r\n]*[\w|&?\\()])*)(?=[^\S\r\n]*(?:\{|;|=>|$))/gm;
         const results: string[] = [];
         let match: RegExpExecArray | null;
 
@@ -415,7 +416,7 @@ export class PhpClassDetector {
             trimmed = trimmed.replace(/^(?:public|protected|private)\s+/, '');
             trimmed = trimmed.replace(/^readonly\s+/, '');
 
-            const typeMatch = trimmed.match(/^([\w\s|&?\\()]+?)\s*(?:\.{3})?\s*\$/);
+            const typeMatch = trimmed.match(/^([\w\s|&?\\()]+)(?:\.{3}\s*)?\$/);
             if (typeMatch) {
                 results.push(...this.extractTypeNames(typeMatch[1]));
             }
