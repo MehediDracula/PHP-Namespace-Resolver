@@ -86,6 +86,21 @@ describe('PhpClassDetector', () => {
             const result = detector.getFromFunctionParameters(text);
             assert.ok(result.includes('SearchFilter'));
         });
+
+        it('should not hang on nested calls after set(', () => {
+            const text = "<?php\ndata_set($a, $k, Crypt::encryptString((string) $value_of_the_request));";
+            const start = Date.now();
+            assert.deepStrictEqual(detector.detectAll(text), ['Crypt']);
+            assert.ok(Date.now() - start < 1000);
+        });
+
+        it('should stay fast when a long string is blanked inside an argument', () => {
+            const long = 'a'.repeat(3000);
+            const text = `<?php\n$cache->set('key', array('${long}' => 1));\nreturn $ok ? trans() : '${long}' . $x;`;
+            const start = Date.now();
+            assert.deepStrictEqual(detector.detectAll(text), []);
+            assert.ok(Date.now() - start < 1000);
+        });
     });
 
     describe('getReturnTypes', () => {
