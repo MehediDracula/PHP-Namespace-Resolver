@@ -150,7 +150,7 @@ export class PhpClassDetector {
     }
 
     getFromFunctionParameters(text: string): string[] {
-        const regex = /(?:function\s+\w+|function|fn|set)\s*\(((?:[^()]*|\([^()]*\))*)\)/gm;
+        const regex = /(?:function\s+\w+|function|fn|set)\s*\(((?:[^()]|\([^()]*\))*)\)/gm;
         const results: string[] = [];
         let match: RegExpExecArray | null;
 
